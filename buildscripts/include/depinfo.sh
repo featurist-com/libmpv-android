@@ -21,7 +21,7 @@ v_libplacebo=7.387.0
 v_dav1d=1.5.4
 v_ffmpeg=9.0.2
 v_curl=8.23.0
-v_mpv=0.42.0
+v_mpv=afd386480c27e8556e9fdef503a9ca82ab754d4f
 
 
 ## Dependency tree

@@ -57,6 +57,23 @@ if [ ! -d curl ]; then
 fi
 
 # mpv
-[ ! -d mpv ] && git clone --depth 1 --branch v$v_mpv https://github.com/mpv-player/mpv.git mpv
+if [ ! -d mpv ]; then
+    git init -q mpv
+    git -C mpv fetch --depth 1 https://github.com/mpv-player/mpv.git "$v_mpv"
+    git -C mpv checkout --detach FETCH_HEAD
+fi
+test "$(git -C mpv rev-parse HEAD)" = "$v_mpv" || exit 1
+
+disc_source() {
+    local package=$1 version=$2 digest=$3 file="$1-$2.tar.xz"
+    [ ! -d "$package" ] || return 0
+    $WGET "https://download.videolan.org/pub/videolan/$package/$version/$file" -O "$file"
+    echo "$digest  $file" | sha256sum -c -
+    tar -xf "$file"
+    mv "$package-$version" "$package"
+}
+disc_source libdvdread 7.1.1 a0d47876548bec806774bbf8dbf20bb19ba139464383156b32eb8e59915b90a9
+disc_source libdvdnav 7.0.0 a2a18f5ad36d133c74bf9106b6445806fa253b09141a46392550394b647b221e
+disc_source libbluray 1.5.0 f676408e91a5d321abf8b8d4dfdae36205c297dab5c54c3ec519639025f474a2
 
 cd ..

@@ -16,13 +16,31 @@ fi
 
 unset CC CXX # meson wants these unset
 
+# Link navigation into this libmpv, without an additional player or service.
+build_disc_lib() {
+    local src="../$1" out="../$1/$build"
+    shift
+    meson setup "$out" "$src" --cross-file "$prefix_dir/crossfile.txt" \
+        --prefix=/usr --libdir=lib --default-library=static -Db_staticpic=true "$@"
+    ninja -C "$out" -j"$cores"
+    DESTDIR="$prefix_dir" ninja -C "$out" install
+}
+build_disc_lib libdvdread -Dlibdvdcss=disabled
+build_disc_lib libdvdnav
+build_disc_lib libbluray/contrib/libudfread
+build_disc_lib libbluray -Denable_tools=false -Dbdj_jar=disabled -Dfontconfig=disabled -Dfreetype=disabled -Dlibxml2=disabled
+pkg-config --exists dvdnav dvdread libbluray libudfread
+
 meson setup $build --cross-file "$prefix_dir"/crossfile.txt \
 	--default-library shared \
 	-Diconv=disabled -D{lua,libcurl}=enabled \
-	-Dlibmpv=true -Dcplayer=false \
+	-Dlibmpv=true -Dcplayer=false -Dgpl=true -Ddvdnav=enabled -Dlibbluray=enabled \
 	-Dmanpage-build=disabled
 
 ninja -C $build -j$cores
 DESTDIR="$prefix_dir" ninja -C $build install
 
+for opt in dvd-device bluray-device disc-menu-active discnav; do
+    grep -aqF "$opt" "$prefix_dir/lib/libmpv.so" || { echo "Missing mpv feature: $opt"; exit 1; }
+done
 ln -sf "$prefix_dir"/lib/libmpv.so "$native_dir"
