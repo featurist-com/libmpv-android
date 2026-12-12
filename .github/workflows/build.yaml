@@ -2,6 +2,8 @@ name: Build libmpv-android
 
 on:
   workflow_dispatch:
+  push:
+    branches: [fink-discnav-20261212]
 
 jobs:
   build:

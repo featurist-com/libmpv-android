@@ -61,6 +61,7 @@ if [ ! -d mpv ]; then
     git init -q mpv
     git -C mpv fetch --depth 1 https://github.com/mpv-player/mpv.git "$v_mpv"
     git -C mpv checkout --detach FETCH_HEAD
+    (cd mpv && python3 ../../include/disc_stream.py)
 fi
 test "$(git -C mpv rev-parse HEAD)" = "$v_mpv" || exit 1
 
