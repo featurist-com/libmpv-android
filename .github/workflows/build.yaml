@@ -56,7 +56,7 @@ jobs:
           rm -rf aarx && mkdir aarx && (cd aarx && unzip -q ../libmpv/build/outputs/aar/libmpv-release.aar)
           : > symcheck.txt
           fail=0
-          for abi in armeabi-v7a arm64-v8a x86 x86_64; do
+          for abi in armeabi-v7a arm64-v8a; do
             case $abi in
               armeabi-v7a) t=arm-linux-androideabi;;
               arm64-v8a) t=aarch64-linux-android;;

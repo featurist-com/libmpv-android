@@ -40,7 +40,8 @@ meson setup $build --cross-file "$prefix_dir"/crossfile.txt \
 ninja -C $build -j$cores
 DESTDIR="$prefix_dir" ninja -C $build install
 
-for opt in dvd-device bluray-device disc-menu-active discnav; do
-    grep -aqF "$opt" "$prefix_dir/lib/libmpv.so" || { echo "Missing mpv feature: $opt"; exit 1; }
+# mpv constructs prefixed option names dynamically.
+for opt in DVDNAV LIBBLURAY; do
+    grep -Eq "^#define HAVE_${opt} 1$" "$build/config.h" || { echo "Missing mpv feature: $opt"; exit 1; }
 done
 ln -sf "$prefix_dir"/lib/libmpv.so "$native_dir"

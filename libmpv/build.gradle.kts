@@ -15,6 +15,7 @@ android {
 
     defaultConfig {
         minSdk = 23
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         consumerProguardFiles("proguard-rules.pro")
         externalNativeBuild {
             cmake {
