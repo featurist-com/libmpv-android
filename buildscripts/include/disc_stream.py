@@ -23,36 +23,6 @@ static int open_loopback(AVIOContext **io, const char *path)
 }
 """
 
-dvd = Path("stream/stream_dvdnav.c")
-s = change(dvd.read_text(), "struct priv {", common + """
-struct priv {
-    AVIOContext *disc_io;
-    dvdnav_stream_cb disc_cb;""")
-s = change(s, "static dvdnav_status_t nav_open(", """
-static int disc_seek(void *opaque, uint64_t pos)
-{
-    struct priv *p = opaque;
-    return pos <= INT64_MAX && avio_seek(p->disc_io, pos, SEEK_SET) == (int64_t)pos ? 0 : -1;
-}
-
-static int disc_read(void *opaque, void *buf, int n)
-{
-    struct priv *p = opaque;
-    return avio_read(p->disc_io, buf, n);
-}
-
-static dvdnav_status_t nav_open(""")
-s = change(s, "    return dvdnav_open2(dest, priv, &logger_cb, path);", """
-    if (strstr(path, "http://127.0.0.1:") == path) {
-        if (open_loopback(&priv->disc_io, path) < 0)
-            return DVDNAV_STATUS_ERR;
-        priv->disc_cb = (dvdnav_stream_cb){ .pf_seek = disc_seek, .pf_read = disc_read };
-        return dvdnav_open_stream2(dest, priv, &logger_cb, &priv->disc_cb);
-    }
-    return dvdnav_open2(dest, priv, &logger_cb, path);""")
-s = change(s, "    priv->dvdnav = NULL;", "    priv->dvdnav = NULL;\n    avio_closep(&priv->disc_io);")
-dvd.write_text(s)
-
 bd = Path("stream/stream_bluray.c")
 s = change(bd.read_text(), "struct bluray_priv_s {", common + """
 static int disc_blocks(void *opaque, void *buf, int lba, int blocks)

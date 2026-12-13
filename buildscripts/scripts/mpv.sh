@@ -25,23 +25,24 @@ build_disc_lib() {
     ninja -C "$out" -j"$cores"
     DESTDIR="$prefix_dir" ninja -C "$out" install
 }
-build_disc_lib libdvdread -Dlibdvdcss=disabled
-build_disc_lib libdvdnav
 build_disc_lib libbluray/contrib/libudfread
 build_disc_lib libbluray -Denable_tools=false -Dbdj_jar=disabled -Dfontconfig=disabled -Dfreetype=disabled -Dlibxml2=disabled
-pkg-config --exists dvdnav dvdread libbluray libudfread
+pkg-config --exists libbluray libudfread
 
 meson setup $build --cross-file "$prefix_dir"/crossfile.txt \
 	--default-library shared \
 	-Diconv=disabled -D{lua,libcurl}=enabled \
-	-Dlibmpv=true -Dcplayer=false -Dgpl=true -Ddvdnav=enabled -Dlibbluray=enabled \
+	-Dlibmpv=true -Dcplayer=false -Dgpl=false -Ddvdnav=disabled -Dlibbluray=enabled \
 	-Dmanpage-build=disabled
 
 ninja -C $build -j$cores
 DESTDIR="$prefix_dir" ninja -C $build install
 
 # mpv constructs prefixed option names dynamically.
-for opt in DVDNAV LIBBLURAY; do
+if grep -Eq '^#define HAVE_(GPL|DVDNAV) 1$' "$build/config.h"; then
+    echo "Unexpected GPL or DVD navigation support"; exit 1
+fi
+for opt in LIBBLURAY; do
     grep -Eq "^#define HAVE_${opt} 1$" "$build/config.h" || { echo "Missing mpv feature: $opt"; exit 1; }
 done
 ln -sf "$prefix_dir"/lib/libmpv.so "$native_dir"

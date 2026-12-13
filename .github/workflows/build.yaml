@@ -1,9 +1,9 @@
-name: Build libmpv-android
+name: Test libmpv without GPL features
 
 on:
   workflow_dispatch:
   push:
-    branches: [fink-discnav-20261212]
+    branches: [fink-lgpl-test-20261213]
 
 jobs:
   build:
@@ -81,10 +81,15 @@ jobs:
           [ $fail -eq 0 ] && echo "OK: vse jede na API 23" | tee -a symcheck.txt
           exit $fail
 
+      - name: Save configuration for both architectures
+        if: always()
+        run: |
+          find buildscripts -type f \( -name config.h -o -name config_components.h -o -name intro-buildoptions.json \) -print0 | tar --null -T - -czf configs.tar.gz
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: libmpv-release.aar
+          name: test-no-gpl-arm
           path: |
             ./libmpv/build/outputs/aar/libmpv-release.aar
             ./symcheck.txt
+            ./configs.tar.gz

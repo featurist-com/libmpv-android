@@ -73,8 +73,6 @@ disc_source() {
     tar -xf "$file"
     mv "$package-$version" "$package"
 }
-disc_source libdvdread 7.1.1 a0d47876548bec806774bbf8dbf20bb19ba139464383156b32eb8e59915b90a9
-disc_source libdvdnav 7.0.0 a2a18f5ad36d133c74bf9106b6445806fa253b09141a46392550394b647b221e
 disc_source libbluray 1.5.0 f676408e91a5d321abf8b8d4dfdae36205c297dab5c54c3ec519639025f474a2
 
 cd ..
